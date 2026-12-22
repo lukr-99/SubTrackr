@@ -7,4 +7,5 @@ public sealed record SpendSummary(
     decimal YearlyBase,
     IReadOnlyList<SubscriptionSpend> PerSub,
     IReadOnlyList<CurrencySubtotal> PerCurrency,
-    IReadOnlyList<CategorySlice> ByCategory);
+    IReadOnlyList<CategorySlice> ByCategory,
+    IReadOnlyList<string> MissingCurrencies);

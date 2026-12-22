@@ -14,13 +14,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukr99.subtrackr.domain.spend.MissingRate
 import com.lukr99.subtrackr.domain.spend.SubscriptionSpend
 import com.lukr99.subtrackr.domain.worth.WorthVerdict
 import com.lukr99.subtrackr.model.BillingCycle
 import com.lukr99.subtrackr.model.Subscription
+import com.lukr99.subtrackr.model.WorthMode
 import com.lukr99.subtrackr.ui.components.Format
 import com.lukr99.subtrackr.ui.theme.SubTrackrTheme
 
@@ -40,13 +43,16 @@ internal fun SubscriptionRow(spend: SubscriptionSpend, base: String, showLogos: 
                 if (spend.verdict != WorthVerdict.UNKNOWN) {
                     Spacer(Modifier.width(8.dp))
                     VerdictBadge(spend.verdict)
+                } else if (spend.monthlyBase == null && s.worthMode == WorthMode.AUTO && s.usesPerMonth > 0.0) {
+                    Spacer(Modifier.width(8.dp))
+                    Badge(MissingRate.FIGURE, SubTrackrTheme.colors.textMuted)
                 }
             }
             Text(s.category.ifBlank { "Uncategorized" }, color = SubTrackrTheme.colors.textSecondary, fontSize = 12.sp)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                Format.money(spend.monthlyBase, base),
+                spend.monthlyBase?.let { Format.money(it, base) } ?: MissingRate.FIGURE,
                 color = SubTrackrTheme.colors.textPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -68,6 +74,11 @@ private fun VerdictBadge(verdict: WorthVerdict) {
         WorthVerdict.ESSENTIAL -> "Essential" to SubTrackrTheme.colors.accent
         else -> "" to SubTrackrTheme.colors.textMuted
     }
+    Badge(label, color)
+}
+
+@Composable
+private fun Badge(label: String, color: Color) {
     Box(Modifier.background(SubTrackrTheme.colors.surfaceAlt, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp)) {
         Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }

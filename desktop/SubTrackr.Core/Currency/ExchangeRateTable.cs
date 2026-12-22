@@ -31,6 +31,15 @@ public sealed class ExchangeRateTable
 
     public IReadOnlyCollection<string> Currencies => _ratesPerAnchor.Keys;
 
+    /// <summary>
+    /// <see cref="Convert"/>, or null when a rate is missing (SPEC.md section 3.1). An amount already
+    /// in the target currency needs no rate.
+    /// </summary>
+    public decimal? TryConvert(decimal amount, string from, string to) =>
+        string.Equals(from, to, StringComparison.OrdinalIgnoreCase) || (Knows(from) && Knows(to))
+            ? Convert(amount, from, to)
+            : null;
+
     /// <summary>Convert <paramref name="amount"/> from one currency to another (exact decimal).</summary>
     public decimal Convert(decimal amount, string from, string to)
     {

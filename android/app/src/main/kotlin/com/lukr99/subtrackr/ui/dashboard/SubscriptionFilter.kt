@@ -24,7 +24,7 @@ internal data class SubscriptionFilter(
         return when (sort) {
             SORT_NAME -> matching.sortedBy { it.subscription.name.lowercase() }
             SORT_RENEWAL -> matching.sortedBy { it.subscription.nextRenewal.ifBlank { "9999" } }
-            else -> matching.sortedByDescending { it.monthlyBase }
+            else -> matching.sortedWith(compareByDescending(nullsFirst()) { it.monthlyBase })
         }
     }
 

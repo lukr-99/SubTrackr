@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SubTrackr.Core.Analytics;
 using SubTrackr.Core.Contracts;
-using SubTrackr.Core.Currency;
 using SubTrackr.Desktop.Services;
 
 namespace SubTrackr.Desktop.ViewModels;
@@ -23,6 +22,11 @@ public sealed partial class SpendTotalsViewModel : ObservableObject
     private bool showYearly;
 
     public ObservableCollection<CurrencyLine> CurrencyBreakdown { get; } = [];
+
+    /// <summary>Names the currencies the totals leave out; empty when every amount has a rate.</summary>
+    public string MissingRateText => MissingRate.Note(summary?.MissingCurrencies ?? []);
+
+    public bool HasMissingRate => MissingRateText.Length > 0;
 
     public int ActiveCount => summary?.PerSub.Count(p => p.Subscription.Status == SubStatus.Active) ?? 0;
 
@@ -65,32 +69,28 @@ public sealed partial class SpendTotalsViewModel : ObservableObject
     private decimal YearlyBase => summary?.YearlyBase ?? 0;
 
     /// <summary>Shows the summary's totals against <paramref name="monthlyBudget"/> (0 = no budget).</summary>
-    public void Update(SpendSummary summary, string baseCurrency, decimal monthlyBudget, ExchangeRateTable rates)
+    public void Update(SpendSummary summary, string baseCurrency, decimal monthlyBudget)
     {
         ArgumentNullException.ThrowIfNull(summary);
-        ArgumentNullException.ThrowIfNull(rates);
         this.summary = summary;
         this.baseCurrency = baseCurrency;
         budget = monthlyBudget;
-        BuildCurrencyBreakdown(rates);
+        BuildCurrencyBreakdown();
         OnPropertyChanged(string.Empty);
     }
 
     [RelayCommand]
     private void ToggleView() => ShowYearly = !ShowYearly;
 
-    private void BuildCurrencyBreakdown(ExchangeRateTable rates)
+    private void BuildCurrencyBreakdown()
     {
         CurrencyBreakdown.Clear();
         foreach (var subtotal in summary!.PerCurrency)
         {
-            var converted = rates.Knows(subtotal.Currency)
-                ? rates.Convert(subtotal.Monthly, subtotal.Currency, baseCurrency)
-                : subtotal.Monthly;
             CurrencyBreakdown.Add(new CurrencyLine(
                 subtotal.Currency,
                 Formatting.Money(subtotal.Monthly, subtotal.Currency) + " / mo",
-                "≈ " + Formatting.Money(converted, baseCurrency)));
+                subtotal.MonthlyBase is { } converted ? "≈ " + Formatting.Money(converted, baseCurrency) : MissingRate.Figure));
         }
     }
 }

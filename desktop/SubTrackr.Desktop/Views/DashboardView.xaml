@@ -198,6 +198,9 @@
                                     <TextBlock Text="{Binding Totals.YearlyText}" FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0" HorizontalAlignment="Right" />
                                 </StackPanel>
                             </Grid>
+                            <TextBlock Text="{Binding Totals.MissingRateText}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
+                                       Foreground="{DynamicResource Warning}"
+                                       Visibility="{Binding Totals.HasMissingRate, Converter={StaticResource BoolVis}}" />
                             <StackPanel Margin="0,16,0,0" Visibility="{Binding Totals.HasBudget, Converter={StaticResource BoolVis}}">
                                 <Grid Margin="0,0,0,6">
                                     <TextBlock Text="Budget" FontSize="11" Foreground="{DynamicResource TextSecondary}" />

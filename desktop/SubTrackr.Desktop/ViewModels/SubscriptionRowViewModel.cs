@@ -67,8 +67,8 @@ public sealed class SubscriptionRowViewModel
 
     public string CostOwnText => Formatting.Money(Model.Cost.ToDecimal(), Model.Cost.Currency);
 
-    public string MonthlyBaseText => Formatting.Money(_spend.MonthlyBase, _baseCurrency);
-    public string YearlyBaseText => Formatting.Money(_spend.YearlyBase, _baseCurrency);
+    public string MonthlyBaseText => BaseText(_spend.MonthlyBase);
+    public string YearlyBaseText => BaseText(_spend.YearlyBase);
 
     public string NextRenewalText
     {
@@ -85,19 +85,26 @@ public sealed class SubscriptionRowViewModel
         WorthVerdict.Worth => "Worth it",
         WorthVerdict.NotWorth => "Not worth",
         WorthVerdict.Essential => "Essential",
-        _ => "—",
+        _ => CannotJudge ? MissingRate.Figure : "—",
     };
 
     /// <summary>The verdict; the view colors the badge from the theme by it.</summary>
     public WorthVerdict Verdict => _spend.Verdict;
 
-    public bool HasVerdict => _spend.Verdict != WorthVerdict.Unknown;
+    public bool HasVerdict => _spend.Verdict != WorthVerdict.Unknown || CannotJudge;
+
+    // An automatic verdict that had uses to work with but no amount in the base currency.
+    private bool CannotJudge =>
+        _spend.MonthlyBase is null && _spend.Verdict == WorthVerdict.Unknown && Model.UsesPerMonth > 0;
+
+    private string BaseText(decimal? amount) =>
+        amount is { } value ? Formatting.Money(value, _baseCurrency) : MissingRate.Figure;
 
     // --- sort keys (DataGrid sorts on these; the columns display the *Text versions) ---
     public string NameSort => Name;
     public string CategorySort => Category;
     public decimal CostOwnValue => Model.Cost.ToDecimal();
-    public decimal MonthlyBaseValue => _spend.MonthlyBase;
+    public decimal MonthlyBaseValue => _spend.MonthlyBase ?? -1m; // no rate sorts below every amount
     public int VerdictSort => (int)_spend.Verdict;
     public DateTime NextRenewalDate =>
         DateOnly.TryParse(Model.NextRenewal, out var d) ? d.ToDateTime(TimeOnly.MinValue) : DateTime.MaxValue;

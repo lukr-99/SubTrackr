@@ -10,4 +10,6 @@ data class SpendSummary(
     val perSub: List<SubscriptionSpend>,
     val perCurrency: List<CurrencySubtotal>,
     val byCategory: List<CategorySlice>,
+    /** Currencies of active spend that have no rate, so the base totals leave them out. */
+    val missingCurrencies: List<String>,
 )

@@ -1,0 +1,90 @@
+{
+  "spec": "SPEC.md#31-missing-rate",
+  "comparePrecision": 6,
+  "note": "table is 'given' (ratesPerAnchor, anchored on base) or 'offline' (the built-in table for base). All cycles are MONTHLY, amounts have 2 decimals, status defaults to ACTIVE and worthMode to AUTO. null means no rate.",
+  "cases": [
+    {
+      "id": "unknown-currency-left-out",
+      "base": "EUR",
+      "table": "given",
+      "ratesPerAnchor": { "USD": "1.25" },
+      "worthThreshold": "1.50",
+      "subscriptions": [
+        { "id": "eur", "amount": "10.00", "currency": "EUR", "category": "Media", "usesPerMonth": 10 },
+        { "id": "usd", "amount": "25.00", "currency": "USD", "category": "Media", "usesPerMonth": 0 },
+        { "id": "xyz-auto", "amount": "1000.00", "currency": "XYZ", "category": "Tools", "usesPerMonth": 2 },
+        { "id": "xyz-manual", "amount": "40.00", "currency": "xyz", "category": "Media", "usesPerMonth": 4, "worthMode": "WORTH" },
+        { "id": "xyz-paused", "amount": "5.00", "currency": "XYZ", "category": "Media", "usesPerMonth": 1, "status": "PAUSED" }
+      ],
+      "expected": {
+        "monthlyBase": "30.000000",
+        "yearlyBase": "360.000000",
+        "missingCurrencies": ["XYZ"],
+        "perCurrency": [
+          { "currency": "EUR", "monthly": "10.000000", "monthlyBase": "10.000000" },
+          { "currency": "USD", "monthly": "25.000000", "monthlyBase": "20.000000" },
+          { "currency": "XYZ", "monthly": "1040.000000", "monthlyBase": null }
+        ],
+        "byCategory": { "Media": "30.000000" },
+        "perSubscription": [
+          { "id": "eur", "monthlyBase": "10.000000", "costPerUse": "1.000000", "verdict": "WORTH" },
+          { "id": "usd", "monthlyBase": "20.000000", "costPerUse": "0.000000", "verdict": "UNKNOWN" },
+          { "id": "xyz-auto", "monthlyBase": null, "costPerUse": null, "verdict": "UNKNOWN" },
+          { "id": "xyz-manual", "monthlyBase": null, "costPerUse": null, "verdict": "WORTH" },
+          { "id": "xyz-paused", "monthlyBase": null, "costPerUse": null, "verdict": "UNKNOWN" }
+        ]
+      }
+    },
+    {
+      "id": "base-without-a-rate-still-adds-itself",
+      "base": "XYZ",
+      "table": "offline",
+      "worthThreshold": "1.50",
+      "subscriptions": [
+        { "id": "own", "amount": "500.00", "currency": "XYZ", "category": "Media", "usesPerMonth": 100 },
+        { "id": "own-too", "amount": "5.00", "currency": "XYZ", "category": "Tools", "usesPerMonth": 0 },
+        { "id": "eur", "amount": "10.00", "currency": "EUR", "category": "Media", "usesPerMonth": 5 }
+      ],
+      "expected": {
+        "monthlyBase": "505.000000",
+        "yearlyBase": "6060.000000",
+        "missingCurrencies": ["EUR"],
+        "perCurrency": [
+          { "currency": "EUR", "monthly": "10.000000", "monthlyBase": null },
+          { "currency": "XYZ", "monthly": "505.000000", "monthlyBase": "505.000000" }
+        ],
+        "byCategory": { "Media": "500.000000", "Tools": "5.000000" },
+        "perSubscription": [
+          { "id": "own", "monthlyBase": "500.000000", "costPerUse": "5.000000", "verdict": "NOT_WORTH" },
+          { "id": "own-too", "monthlyBase": "5.000000", "costPerUse": "0.000000", "verdict": "UNKNOWN" },
+          { "id": "eur", "monthlyBase": null, "costPerUse": null, "verdict": "UNKNOWN" }
+        ]
+      }
+    },
+    {
+      "id": "nothing-has-a-rate",
+      "base": "EUR",
+      "table": "given",
+      "ratesPerAnchor": {},
+      "worthThreshold": "1.50",
+      "subscriptions": [
+        { "id": "xyz", "amount": "100.00", "currency": "XYZ", "category": "Media", "usesPerMonth": 1 },
+        { "id": "abc", "amount": "7.00", "currency": "ABC", "category": "Media", "usesPerMonth": 1, "worthMode": "ESSENTIAL" }
+      ],
+      "expected": {
+        "monthlyBase": "0.000000",
+        "yearlyBase": "0.000000",
+        "missingCurrencies": ["ABC", "XYZ"],
+        "perCurrency": [
+          { "currency": "ABC", "monthly": "7.000000", "monthlyBase": null },
+          { "currency": "XYZ", "monthly": "100.000000", "monthlyBase": null }
+        ],
+        "byCategory": {},
+        "perSubscription": [
+          { "id": "xyz", "monthlyBase": null, "costPerUse": null, "verdict": "UNKNOWN" },
+          { "id": "abc", "monthlyBase": null, "costPerUse": null, "verdict": "ESSENTIAL" }
+        ]
+      }
+    }
+  ]
+}

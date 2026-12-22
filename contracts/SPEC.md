@@ -55,10 +55,28 @@ toward active spend.
 - Keep full precision through every step. Round only the displayed figure, half-up, to the
   currency's exponent. Sum first, then round.
 
+### 3.1 Missing rate
+
+A rate is missing when the table cannot turn the amount's currency into the base currency. An amount
+in the base currency itself never needs a rate. `vectors/missing-rate.json` pins the rule.
+
+- The amount is never used as if it were in the base currency, and nothing crashes.
+- It stays out of every base-currency figure: monthly and yearly totals, category slices, the budget
+  bar, the chart, and the what-if totals.
+- Its own-currency subtotal still shows, without a converted value.
+- The subscription shows "No rate" for its base-currency amount. It has no cost per use, and an
+  `AUTO` verdict is UNKNOWN (shown as "No rate" when it has uses). Manual worth modes keep their
+  verdict.
+- The screens with totals name the currencies left out: those of active subscriptions, upper case,
+  sorted. An empty currency is listed as `?`.
+- The built-in table for a base currency it does not list holds only that currency. It never stands
+  in for another one.
+
 ## 4. Totals
 
 - Monthly active spend (base) is the sum over `ACTIVE`, non-deleted subscriptions of
-  `convert(monthly_equivalent, base)`, rounded at the end.
+  `convert(monthly_equivalent, base)`, rounded at the end. Amounts without a rate are left out
+  (section 3.1).
 - Yearly active spend is monthly times 12.
 - Per-currency subtotals (before conversion) are shown as well.
 

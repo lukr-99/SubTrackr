@@ -4,4 +4,5 @@ package com.lukr99.subtrackr.ui.whatif
 object WhatIfTags {
     const val ROOT = "whatif"
     const val NEW_TOTAL = "whatif_new_total"
+    const val MISSING_RATE = "whatif_missing_rate"
 }

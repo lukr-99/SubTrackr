@@ -6,10 +6,18 @@ All notable changes to SubTrackr. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-23
+
 ### Added
 
 - A themed About page at the end of Settings on both apps: who made SubTrackr, links for feedback
   (Instagram, GitHub, the Issues page), the version, and the credits and licences.
+
+### Fixed
+
+- A cost in a currency with no exchange rate is no longer counted as if it were already in your base
+  currency. It stays out of the totals, categories and yearly figures, cost per use shows "No rate",
+  and both apps say which currencies are left out.
 
 ## [0.4.1] - 2026-09-27
 
@@ -140,7 +148,8 @@ All notable changes to SubTrackr. The format follows
 - Desktop app: dashboard with totals, donut, bar, and trend charts, multi-currency with live rates,
   what-if calculator, worth-it verdict, and an Inno Setup installer.
 
-[Unreleased]: https://github.com/lukr-99/SubTrackr/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/lukr-99/SubTrackr/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/lukr-99/SubTrackr/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/lukr-99/SubTrackr/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/lukr-99/SubTrackr/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/lukr-99/SubTrackr/compare/v0.2.2...v0.3.0

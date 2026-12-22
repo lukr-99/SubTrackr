@@ -23,7 +23,6 @@ class DashboardScreenshotTest {
         DashboardScreen(
             summary = SampleData.summary,
             baseCurrency = SampleData.BASE,
-            rates = SampleData.rates,
             budget = SampleData.budget,
             onEdit = {},
             today = SampleData.today,

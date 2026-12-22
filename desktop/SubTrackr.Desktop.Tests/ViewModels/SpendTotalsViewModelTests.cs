@@ -14,7 +14,7 @@ public class SpendTotalsViewModelTests
         paused.Status = SubStatus.Paused;
         var totals = new SpendTotalsViewModel();
 
-        totals.Update(Spend.Summarize(Spend.Monthly("A", 100), Spend.Monthly("B", 10, "EUR"), paused), "CZK", 0, Spend.Rates);
+        totals.Update(Spend.Summarize(Spend.Monthly("A", 100), Spend.Monthly("B", 10, "EUR"), paused), "CZK", 0);
 
         Assert.Equal(2, totals.ActiveCount);
         Assert.Equal(Money(350), totals.MonthlyText);
@@ -27,7 +27,7 @@ public class SpendTotalsViewModelTests
     public void ToggleView_SwitchesTheHeroBetweenMonthAndYear()
     {
         var totals = new SpendTotalsViewModel();
-        totals.Update(Spend.Summarize(Spend.Monthly("A", 100)), "CZK", 0, Spend.Rates);
+        totals.Update(Spend.Summarize(Spend.Monthly("A", 100)), "CZK", 0);
         var changed = new List<string?>();
         totals.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -44,7 +44,7 @@ public class SpendTotalsViewModelTests
     {
         var totals = new SpendTotalsViewModel();
 
-        totals.Update(Spend.Summarize(Spend.Monthly("A", 250)), "CZK", 1000, Spend.Rates);
+        totals.Update(Spend.Summarize(Spend.Monthly("A", 250)), "CZK", 1000);
 
         Assert.False(totals.OverBudget);
         Assert.Equal(0.25, totals.BudgetFraction, 6);
@@ -57,7 +57,7 @@ public class SpendTotalsViewModelTests
     {
         var totals = new SpendTotalsViewModel();
 
-        totals.Update(Spend.Summarize(Spend.Monthly("A", 1200)), "CZK", 1000, Spend.Rates);
+        totals.Update(Spend.Summarize(Spend.Monthly("A", 1200)), "CZK", 1000);
 
         Assert.True(totals.OverBudget);
         Assert.Equal(1, totals.BudgetFraction);
@@ -69,7 +69,7 @@ public class SpendTotalsViewModelTests
     {
         var totals = new SpendTotalsViewModel();
 
-        totals.Update(Spend.Summarize(Spend.Monthly("A", 100), Spend.Monthly("B", 10, "EUR")), "CZK", 0, Spend.Rates);
+        totals.Update(Spend.Summarize(Spend.Monthly("A", 100), Spend.Monthly("B", 10, "EUR")), "CZK", 0);
 
         var euro = totals.CurrencyBreakdown.Single(l => l.Code == "EUR");
         Assert.Equal(Formatting.Money(10, "EUR") + " / mo", euro.MonthlyOwnText);

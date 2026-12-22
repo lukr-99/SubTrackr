@@ -73,7 +73,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     {
         var summary = SpendCalculator.Summarize(ledger.LiveSubscriptions, ledger.BaseCurrency, rates.Table, ledger.WorthThreshold);
         List.Load(summary, ledger.BaseCurrency, !ledger.Settings.HideServiceLogos);
-        Totals.Update(summary, ledger.BaseCurrency, ledger.MonthlyBudget, rates.Table);
+        Totals.Update(summary, ledger.BaseCurrency, ledger.MonthlyBudget);
         Upcoming.Update(summary, Today());
         Chart.Update(summary, ledger.BaseCurrency);
 

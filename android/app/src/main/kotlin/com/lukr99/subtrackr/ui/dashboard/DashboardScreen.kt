@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lukr99.subtrackr.domain.currency.ExchangeRateTable
 import com.lukr99.subtrackr.domain.spend.SpendSummary
 import com.lukr99.subtrackr.model.SubStatus
 import com.lukr99.subtrackr.model.Subscription
@@ -37,7 +36,6 @@ import java.time.LocalDate
 fun DashboardScreen(
     summary: SpendSummary,
     baseCurrency: String,
-    rates: ExchangeRateTable,
     budget: BigDecimal,
     onEdit: (Subscription) -> Unit,
     today: LocalDate,
@@ -66,7 +64,7 @@ fun DashboardScreen(
         }
         item { OverviewCard(summary, baseCurrency, chart, budget) { chart = it } }
         item { Spacer(Modifier.height(12.dp)) }
-        item { CurrencyCard(summary, baseCurrency, rates) }
+        item { CurrencyCard(summary, baseCurrency) }
         item { Spacer(Modifier.height(12.dp)) }
         item { RenewalsCard(summary, today) }
         item { Spacer(Modifier.height(16.dp)) }

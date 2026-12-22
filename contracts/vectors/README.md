@@ -18,6 +18,7 @@ red.
 | --- | --- |
 | `monthly-normalization.json` | Section 2, billing cycle to monthly equivalent |
 | `currency-conversion.json` | Section 3, conversion and rounding |
+| `missing-rate.json` | Section 3.1, amounts in a currency with no rate |
 | `worth-it.json` | Section 5, worth verdicts and overrides |
 | `merge.json` | Section 8.1, last-writer-wins merge |
 | `sync-rows.json` | Section 8.3, subscription to Supabase row mapping |
