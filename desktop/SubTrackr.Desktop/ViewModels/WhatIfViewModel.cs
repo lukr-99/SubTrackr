@@ -16,6 +16,7 @@ public sealed partial class WhatIfViewModel : ObservableObject
     private readonly SubscriptionLedger _ledger;
     private readonly ExchangeRates _rates;
     private readonly decimal _currentMonthly;
+    private readonly IReadOnlyList<string> _currentMissing;
 
     public WhatIfViewModel(SubscriptionLedger ledger, ExchangeRates rates)
     {
@@ -24,7 +25,9 @@ public sealed partial class WhatIfViewModel : ObservableObject
         _ledger = ledger;
         _rates = rates;
         _selectedCycle = Cycles[1];
-        _currentMonthly = SpendCalculator.Summarize(ledger.LiveSubscriptions, ledger.BaseCurrency, rates.Table, ledger.WorthThreshold).MonthlyBase;
+        var current = SpendCalculator.Summarize(ledger.LiveSubscriptions, ledger.BaseCurrency, rates.Table, ledger.WorthThreshold);
+        _currentMonthly = current.MonthlyBase;
+        _currentMissing = current.MissingCurrencies;
         Recompute();
     }
 
@@ -51,6 +54,7 @@ public sealed partial class WhatIfViewModel : ObservableObject
     // outputs
     [ObservableProperty] private string _currentMonthlyText = "";
     [ObservableProperty] private string _currentYearlyText = "";
+    [ObservableProperty] private string _missingRateText = "";
     [ObservableProperty] private string _addedMonthlyText = "";
     [ObservableProperty] private string _newMonthlyText = "";
     [ObservableProperty] private string _newYearlyText = "";
@@ -70,6 +74,7 @@ public sealed partial class WhatIfViewModel : ObservableObject
         var baseCcy = _ledger.BaseCurrency;
         CurrentMonthlyText = Formatting.Money(_currentMonthly, baseCcy);
         CurrentYearlyText = Formatting.Money(_currentMonthly * 12m, baseCcy);
+        MissingRateText = MissingRate.Note(_currentMissing);
 
         if (!decimal.TryParse(Amount, NumberStyles.Number, CultureInfo.InvariantCulture, out var amt) || amt < 0)
         {
@@ -85,10 +90,18 @@ public sealed partial class WhatIfViewModel : ObservableObject
 
         var days = int.TryParse(CustomDays, NumberStyles.Integer, CultureInfo.InvariantCulture, out var d) ? d : 30;
         var monthlyOwn = Normalization.MonthlyEquivalent(amt, SelectedCycle.Cycle, days <= 0 ? 30 : days);
-        var table = _rates.Table;
-        var monthlyBase = table.Knows(Currency)
-            ? table.Convert(monthlyOwn, Currency, baseCcy)
-            : monthlyOwn;
+        if (_rates.Table.TryConvert(monthlyOwn, Currency, baseCcy) is not { } monthlyBase)
+        {
+            MissingRateText = MissingRate.Note(_currentMissing.Append(MissingRate.Label(Currency)).Distinct().Order(StringComparer.Ordinal).ToList());
+            AddedMonthlyText = MissingRate.Figure;
+            NewMonthlyText = CurrentMonthlyText;
+            NewYearlyText = CurrentYearlyText;
+            DeltaText = $"{MissingRate.Label(Currency)} is not in the new total";
+            CostPerUseText = MissingRate.Figure;
+            VerdictText = "";
+            Verdict = WorthVerdict.Unknown;
+            return;
+        }
 
         var newMonthly = _currentMonthly + monthlyBase;
         AddedMonthlyText = "+ " + Formatting.Money(monthlyBase, baseCcy);

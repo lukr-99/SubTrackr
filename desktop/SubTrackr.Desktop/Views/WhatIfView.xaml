@@ -79,6 +79,9 @@
                                 <TextBlock Text="added / mo" FontSize="11" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right" />
                             </StackPanel>
                         </Grid>
+                        <TextBlock Text="{Binding MissingRateText}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
+                                   Foreground="{DynamicResource Warning}"
+                                   Visibility="{Binding MissingRateText, Converter={StaticResource StrVis}}" />
                         <Border Height="1" Background="{DynamicResource Border}" Margin="0,14" />
                         <TextBlock Text="{Binding CostPerUseText}" FontSize="13" Foreground="{DynamicResource TextSecondary}" />
                         <TextBlock Text="{Binding VerdictText}" FontSize="17" FontWeight="Bold" Style="{StaticResource VerdictText}"

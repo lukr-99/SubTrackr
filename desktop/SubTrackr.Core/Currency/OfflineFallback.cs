@@ -30,7 +30,9 @@ public static class OfflineFallback
         ArgumentNullException.ThrowIfNull(anchor);
         // Re-anchor the EUR table onto the requested anchor.
         anchor = anchor.ToUpperInvariant();
-        var anchorPerEur = PerEur.TryGetValue(anchor, out var a) ? a : 1m;
+        // Without a rate for the anchor itself nothing converts to it, so the table holds it alone.
+        if (!PerEur.TryGetValue(anchor, out var anchorPerEur))
+            return new ExchangeRateTable(anchor, new Dictionary<string, decimal>(), date);
         var reanchored = new Dictionary<string, decimal>();
         foreach (var (ccy, perEur) in PerEur)
             reanchored[ccy] = perEur / anchorPerEur;
