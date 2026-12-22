@@ -5,6 +5,6 @@
     together with CHANGELOG.md (docs/releasing.md).
   -->
   <PropertyGroup>
-    <SubTrackrVersion>0.4.1</SubTrackrVersion>
+    <SubTrackrVersion>0.4.2</SubTrackrVersion>
   </PropertyGroup>
 </Project>
