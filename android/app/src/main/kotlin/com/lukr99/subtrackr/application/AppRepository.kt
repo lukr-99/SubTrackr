@@ -45,8 +45,10 @@ class AppRepository(
     /** Emits after subscriptions changed on this device (edits, restores), not after a sync merge. */
     val localChanges: SharedFlow<Unit> = subscriptionEdits.asSharedFlow()
 
+    val baseCurrency: String get() = db.settings.baseCurrency.ifBlank { "EUR" }
+
     @Volatile
-    var rates: ExchangeRateTable = OfflineFallback.forAnchor(db.settings.baseCurrency)
+    var rates: ExchangeRateTable = OfflineFallback.forAnchor(baseCurrency)
         private set
 
     /** Cost-per-use cutoff in base currency; stored 0 = currency-aware default. */
@@ -55,8 +57,6 @@ class AppRepository(
             val stored = db.settings.worthThreshold
             return if (stored > 0.0) BigDecimal(stored.toString()) else WorthIt.defaultThresholdFor(baseCurrency)
         }
-
-    val baseCurrency: String get() = db.settings.baseCurrency.ifBlank { "EUR" }
 
     /** Today in the clock's time zone, for renewal and trial reminders. */
     fun today(): LocalDate = LocalDate.now(clock)

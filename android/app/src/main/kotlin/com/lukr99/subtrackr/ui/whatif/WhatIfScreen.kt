@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukr99.subtrackr.domain.currency.ExchangeRateTable
+import com.lukr99.subtrackr.domain.spend.MissingRate
 import com.lukr99.subtrackr.domain.spend.Normalization
 import com.lukr99.subtrackr.domain.worth.WorthIt
 import com.lukr99.subtrackr.domain.worth.WorthVerdict
@@ -53,6 +54,7 @@ private fun cycle(label: String) = when (label) {
 fun WhatIfScreen(
     baseCurrency: String,
     currentMonthly: BigDecimal,
+    currentMissing: List<String>,
     rates: ExchangeRateTable,
     worthThreshold: BigDecimal,
 ) {
@@ -63,13 +65,16 @@ fun WhatIfScreen(
 
     val amt = amount.toBigDecimalOrNull()
     val c = cycle(cycleLabel)
-    val monthlyBase = if (amt != null && amt >= BigDecimal.ZERO) {
-        val own = Normalization.monthlyEquivalent(amt, c, 30)
-        if (rates.knows(currency)) rates.convert(own, currency, baseCurrency) else own
+    val validAmount = amt != null && amt >= BigDecimal.ZERO
+    val monthlyBase = if (amt != null && validAmount) {
+        rates.tryConvert(Normalization.monthlyEquivalent(amt, c, 30), currency, baseCurrency)
     } else {
         null
     }
-    val newMonthly = monthlyBase?.let { currentMonthly + it }
+    val noRate = validAmount && monthlyBase == null
+    // An amount with no rate stays out, so the new total is the current one.
+    val newMonthly = if (noRate) currentMonthly else monthlyBase?.let { currentMonthly + it }
+    val missing = if (noRate) (currentMissing + currency).distinct().sorted() else currentMissing
     val usesVal = uses.toDoubleOrNull() ?: 0.0
 
     Column(
@@ -143,7 +148,8 @@ fun WhatIfScreen(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        monthlyBase?.let { "+ " + Format.money(it, baseCurrency) } ?: "—",
+                        monthlyBase?.let { "+ " + Format.money(it, baseCurrency) }
+                            ?: if (noRate) MissingRate.FIGURE else "—",
                         color = SubTrackrTheme.colors.warning,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -154,7 +160,9 @@ fun WhatIfScreen(
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(SubTrackrTheme.colors.border))
             Spacer(Modifier.height(12.dp))
-            if (monthlyBase != null && usesVal > 0.0) {
+            if (noRate) {
+                Text(MissingRate.FIGURE, color = SubTrackrTheme.colors.textSecondary, fontSize = 13.sp)
+            } else if (monthlyBase != null && usesVal > 0.0) {
                 val cpu = WorthIt.costPerUse(monthlyBase, usesVal)
                 val verdict = WorthIt.evaluate(monthlyBase, usesVal, worthThreshold)
                 Text(Format.money(cpu, baseCurrency) + " per use", color = SubTrackrTheme.colors.textSecondary, fontSize = 13.sp)
@@ -171,6 +179,15 @@ fun WhatIfScreen(
                 )
             } else {
                 Text("Set uses/month to judge worth", color = SubTrackrTheme.colors.textMuted, fontSize = 13.sp)
+            }
+            if (missing.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    MissingRate.note(missing),
+                    color = SubTrackrTheme.colors.warning,
+                    fontSize = 12.sp,
+                    modifier = Modifier.testTag(WhatIfTags.MISSING_RATE),
+                )
             }
         }
         Spacer(Modifier.height(28.dp))

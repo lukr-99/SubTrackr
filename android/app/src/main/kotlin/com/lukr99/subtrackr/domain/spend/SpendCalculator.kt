@@ -20,41 +20,54 @@ object SpendCalculator {
             .filter { it.deletedAt.isEmpty() }
             .map { s ->
                 val monthlyOwn = monthlyOwn(s)
-                val monthlyBase = if (rates.knows(s.cost.currency)) {
-                    rates.convert(monthlyOwn, s.cost.currency, base)
-                } else {
-                    monthlyOwn
-                }
+                val monthlyBase = rates.tryConvert(monthlyOwn, s.cost.currency, base)
                 SubscriptionSpend(
                     subscription = s,
                     monthlyOwn = monthlyOwn,
                     monthlyBase = monthlyBase,
-                    yearlyBase = monthlyBase.multiply(BigDecimal(12)),
-                    costPerUse = WorthIt.costPerUse(monthlyBase, s.usesPerMonth),
-                    verdict = WorthIt.evaluate(monthlyBase, s.usesPerMonth, worthThreshold, s.worthMode),
+                    yearlyBase = monthlyBase?.multiply(BigDecimal(12)),
+                    costPerUse = monthlyBase?.let { WorthIt.costPerUse(it, s.usesPerMonth) },
+                    // Without a base amount only a manual worth mode can give a verdict.
+                    verdict = WorthIt.evaluate(
+                        monthlyBase ?: BigDecimal.ZERO,
+                        if (monthlyBase == null) 0.0 else s.usesPerMonth,
+                        worthThreshold,
+                        s.worthMode,
+                    ),
                 )
             }
 
         val active = perSub.filter { it.subscription.status != SubStatus.PAUSED }
-        val monthlyTotal = active.fold(BigDecimal.ZERO) { acc, p -> acc + p.monthlyBase }
+        val converted = active.filter { it.monthlyBase != null }
+        val monthlyTotal = converted.fold(BigDecimal.ZERO) { acc, p -> acc + p.monthlyBase!! }
 
         val perCurrency = active
             .groupBy { it.subscription.cost.currency.uppercase() }
             .map { (ccy, items) ->
                 val m = items.fold(BigDecimal.ZERO) { a, p -> a + p.monthlyOwn }
-                CurrencySubtotal(ccy, m, m.multiply(BigDecimal(12)))
+                CurrencySubtotal(ccy, m, m.multiply(BigDecimal(12)), rates.tryConvert(m, ccy, base))
             }
             .sortedByDescending { it.monthly }
 
-        val byCategory = active
+        val byCategory = converted
             .groupBy { it.subscription.category.ifBlank { "Uncategorized" } }
             .map { (cat, items) ->
-                val m = items.fold(BigDecimal.ZERO) { a, p -> a + p.monthlyBase }
+                val m = items.fold(BigDecimal.ZERO) { a, p -> a + p.monthlyBase!! }
                 CategorySlice(cat, m, m.multiply(BigDecimal(12)))
             }
             .sortedByDescending { it.monthlyBase }
 
-        return SpendSummary(base, monthlyTotal, monthlyTotal.multiply(BigDecimal(12)), perSub, perCurrency, byCategory)
+        val missing = perCurrency.filter { it.monthlyBase == null }.map { it.currency }.sorted()
+
+        return SpendSummary(
+            base,
+            monthlyTotal,
+            monthlyTotal.multiply(BigDecimal(12)),
+            perSub,
+            perCurrency,
+            byCategory,
+            missing,
+        )
     }
 
     /**

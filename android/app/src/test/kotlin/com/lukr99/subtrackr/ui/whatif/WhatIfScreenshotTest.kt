@@ -23,6 +23,7 @@ class WhatIfScreenshotTest {
         WhatIfScreen(
             baseCurrency = SampleData.BASE,
             currentMonthly = SampleData.summary.monthlyBase,
+            currentMissing = emptyList(),
             rates = SampleData.rates,
             worthThreshold = SampleData.threshold,
         )

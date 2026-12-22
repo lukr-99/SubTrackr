@@ -105,7 +105,6 @@ fun SubTrackrApp(viewModelFactory: ViewModelProvider.Factory) {
                         AppTab.DASHBOARD -> DashboardScreen(
                             summary = vm.summary,
                             baseCurrency = vm.baseCurrency,
-                            rates = vm.rates,
                             budget = vm.monthlyBudget,
                             onEdit = {
                                 editorSub = it
@@ -117,6 +116,7 @@ fun SubTrackrApp(viewModelFactory: ViewModelProvider.Factory) {
                         AppTab.WHATIF -> WhatIfScreen(
                             baseCurrency = vm.baseCurrency,
                             currentMonthly = vm.summary.monthlyBase,
+                            currentMissing = vm.summary.missingCurrencies,
                             rates = vm.rates,
                             worthThreshold = vm.worthThreshold,
                         )

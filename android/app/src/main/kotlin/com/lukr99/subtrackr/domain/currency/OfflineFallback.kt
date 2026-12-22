@@ -23,7 +23,8 @@ object OfflineFallback {
 
     fun forAnchor(anchor: String): ExchangeRateTable {
         val a = anchor.uppercase()
-        val anchorPerEur = PER_EUR[a] ?: BigDecimal.ONE
+        // An unlisted anchor has no known cross rates, so the table holds only the anchor itself.
+        val anchorPerEur = PER_EUR[a] ?: return ExchangeRateTable(a, emptyMap(), "offline")
         val reanchored = PER_EUR.mapValues { (_, perEur) ->
             perEur.divide(anchorPerEur, MathContext.DECIMAL64)
         }

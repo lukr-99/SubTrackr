@@ -11,6 +11,12 @@ All notable changes to SubTrackr. The format follows
 - A themed About page at the end of Settings on both apps: who made SubTrackr, links for feedback
   (Instagram, GitHub, the Issues page), the version, and the credits and licences.
 
+### Fixed
+
+- A cost in a currency with no exchange rate is no longer counted as if it were already in your base
+  currency. It stays out of the totals, categories and yearly figures, cost per use shows "No rate",
+  and both apps say which currencies are left out.
+
 ## [0.4.1] - 2026-09-27
 
 ### Added

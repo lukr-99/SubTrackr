@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lukr99.subtrackr.domain.currency.ExchangeRateTable
+import com.lukr99.subtrackr.domain.spend.MissingRate
 import com.lukr99.subtrackr.domain.spend.SpendSummary
 import com.lukr99.subtrackr.ui.components.Format
 import com.lukr99.subtrackr.ui.components.SectionCard
@@ -24,13 +24,12 @@ import com.lukr99.subtrackr.ui.theme.SubTrackrTheme
 
 /** Monthly spend per original currency with its base-currency equivalent; hidden when empty. */
 @Composable
-internal fun CurrencyCard(summary: SpendSummary, base: String, rates: ExchangeRateTable) {
+internal fun CurrencyCard(summary: SpendSummary, base: String) {
     if (summary.perCurrency.isEmpty()) return
     SectionCard {
         Text("BY CURRENCY", color = SubTrackrTheme.colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         summary.perCurrency.forEach { c ->
-            val converted = if (rates.knows(c.currency)) rates.convert(c.monthly, c.currency, base) else c.monthly
             Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.background(
@@ -38,12 +37,21 @@ internal fun CurrencyCard(summary: SpendSummary, base: String, rates: ExchangeRa
                         RoundedCornerShape(6.dp),
                     ).padding(horizontal = 7.dp, vertical = 2.dp),
                 ) {
-                    Text(c.currency, color = SubTrackrTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        MissingRate.label(c.currency),
+                        color = SubTrackrTheme.colors.textPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(Format.money(c.monthly, c.currency) + " / mo", color = SubTrackrTheme.colors.textPrimary, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
-                Text("≈ " + Format.money(converted, base), color = SubTrackrTheme.colors.textSecondary, fontSize = 12.sp)
+                Text(
+                    c.monthlyBase?.let { "≈ " + Format.money(it, base) } ?: MissingRate.FIGURE,
+                    color = SubTrackrTheme.colors.textSecondary,
+                    fontSize = 12.sp,
+                )
             }
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukr99.subtrackr.domain.spend.MissingRate
 import com.lukr99.subtrackr.domain.spend.SpendSummary
 import com.lukr99.subtrackr.ui.charts.ChartSlice
 import com.lukr99.subtrackr.ui.charts.ChartSwitcher
@@ -58,6 +59,15 @@ internal fun OverviewCard(
         Box(Modifier.fillMaxWidth().height(1.dp).background(SubTrackrTheme.colors.border))
         Spacer(Modifier.height(14.dp))
         Totals(summary, base)
+        if (summary.missingCurrencies.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                MissingRate.note(summary.missingCurrencies),
+                color = SubTrackrTheme.colors.warning,
+                fontSize = 12.sp,
+                modifier = Modifier.testTag(DashboardTags.MISSING_RATE),
+            )
+        }
         if (budget > BigDecimal.ZERO) BudgetBar(spent = summary.monthlyBase, budget = budget, base = base)
     }
 }
